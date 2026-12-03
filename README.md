@@ -1,29 +1,44 @@
 # Smart Campus
 
-An Android-first Flutter application for campus announcements, a locally stored class schedule, current weather, and a student profile. This repository is a project in progress: Firebase must be configured before the app can run beyond the setup screen.
+Smart Campus is a Flutter app that brings useful student services into one place. It includes a class schedule, campus announcements, weather information, and a personal profile.
 
-## Features
+## What is in the app?
 
-- Email/password registration, sign-in, sign-out and persistent authentication with Firebase Authentication.
-- Firestore profile with name, email, photo URL and creation date; broken or missing photos fall back to initials.
-- Live campus announcements from Firebase Realtime Database.
-- Add, edit and delete classes offline using Hive, separated by user ID.
-- Persistent dark-mode preference using SharedPreferences.
-- Current weather from Open-Meteo using HTTP and a Dart model. The location is currently Cairo as an example; change the coordinates in `CampusScreen` for your campus.
+- **Account:** Sign up, sign in, and sign out with an email and password.
+- **Profile:** View and edit your name and profile picture link. If the picture does not load, the app shows your initials.
+- **Schedule:** Add, edit, and delete classes. The schedule is saved on the device, so it can be used without an internet connection.
+- **Announcements:** See campus updates from Firebase in a list that refreshes automatically.
+- **Weather:** See the current temperature and wind speed from Open-Meteo. The example location is Cairo.
+- **Dark mode:** Choose light or dark mode. The app saves your choice.
 
-## Setup
+The schedule stays on the device and is not shared between devices. Sign in online first so your account is available when you use the app offline.
 
-1. Install Flutter and Android tooling, then run `flutter pub get`.
-2. The team's Firebase project is `smart-campus-345e4` on the free Spark plan. Email/password Authentication, Cloud Firestore and Realtime Database have been enabled.
-3. Download `google-services.json` for the registered Android app `com.smartcampus.smart_campus` from the project's Firebase settings and put it in `android/app/`. The Google services Gradle plugin is already configured. Do not commit service-account private keys.
-4. The rules in `firestore.rules` and `database.rules.json` have been deployed to the team's Firebase project. They allow each signed-in user to access their own profile and signed-in users to read announcements; announcements are maintained through the Firebase console.
-5. Add an announcement in Realtime Database under `announcements` with an arbitrary child key and fields `title`, `body` and `timestamp` (use a numeric Unix timestamp for consistent ordering).
-6. Run `flutter run` on an Android device or emulator. For a full offline demo, sign in while online first, add classes, then turn on airplane mode and reopen the app.
+## Tools used
 
-The schedule is stored on the device, not synchronized between devices. The same device may retain locally stored schedules after sign-out; entries are filtered by account ID. Firebase and API features require connectivity for fresh data.
+| Tool | What we use it for |
+| --- | --- |
+| Flutter | Building the app screens and navigation |
+| Firebase Authentication | Managing accounts and sign-in |
+| Cloud Firestore | Saving profile information |
+| Firebase Realtime Database | Showing announcements as they change |
+| Hive | Saving the class schedule on the device |
+| SharedPreferences | Saving the dark mode setting |
+| Open-Meteo and HTTP | Getting current weather information |
 
-## Verification
+## How to run the app
 
-Run `flutter analyze` and `flutter test`. A real-device walkthrough must also check registration, sign-in persistence, editing the profile, real-time database updates, network errors, large text, and schedule add/edit/delete in airplane mode after Firebase is connected.
+1. Install Flutter and the Android SDK on your computer.
+2. Clone this repository and open the project folder.
+3. Run `flutter pub get` to install the packages.
+4. Get the `google-services.json` file for the team's Firebase project, `smart-campus-345e4`, from a project owner. Put it inside the `android/app/` folder. The file is not included in this public repository.
+5. Start an Android emulator or connect an Android phone, then run `flutter run`.
 
-See [REPORT.md](REPORT.md) for implementation notes and remaining demonstration items.
+The registered Android package name is `com.smartcampus.smart_campus`. Firebase Authentication, Firestore, and Realtime Database are enabled in the team's Firebase project.
+
+## Announcements
+
+Announcements can be added from the Firebase console. In Realtime Database, add each announcement under `announcements` with a `title`, `body`, and `timestamp`. The project rules allow signed-in users to read announcements. Only a project administrator can change them from the console.
+
+## Project report
+
+See [REPORT.md](REPORT.md) for more details about the app and how it was built.
