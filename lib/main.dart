@@ -69,10 +69,11 @@ class _CampusAppState extends State<CampusApp> {
     home: StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snap) {
-        if (snap.connectionState == ConnectionState.waiting)
+        if (snap.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
+        }
         return snap.data == null
             ? const AuthScreen()
             : Shell(prefs: widget.prefs, onThemeChanged: () => setState(() {}));
@@ -146,11 +147,12 @@ class _AuthScreenState extends State<AuthScreen> {
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => error = authError(e));
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(
           () =>
               error = 'Could not complete the request. Check your connection.',
         );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -342,20 +344,23 @@ class HomeScreen extends StatelessWidget {
       StreamBuilder<DatabaseEvent>(
         stream: FirebaseDatabase.instance.ref('announcements').onValue,
         builder: (context, snap) {
-          if (snap.hasError)
+          if (snap.hasError) {
             return const Text(
               'Could not load announcements. Check your connection and database rules.',
             );
-          if (!snap.hasData)
+          }
+          if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
+          }
           final raw = snap.data!.snapshot.value;
-          if (raw is! Map || raw.isEmpty)
+          if (raw is! Map || raw.isEmpty) {
             return const Card(
               child: ListTile(
                 title: Text('No announcements yet'),
                 subtitle: Text('New campus updates will appear here.'),
               ),
             );
+          }
           final items = raw.values.whereType<Map>().toList()
             ..sort(
               (a, b) => '${b['timestamp'] ?? ''}'.compareTo(
@@ -435,8 +440,9 @@ class ScheduleScreen extends StatelessWidget {
                         context: context,
                         initialTime: TimeOfDay.now(),
                       );
-                      if (selected != null && context.mounted)
+                      if (selected != null && context.mounted) {
                         time.text = selected.format(context);
+                      }
                     },
                     validator: (v) =>
                         v == null || v.isEmpty ? 'Choose a time' : null,
@@ -501,13 +507,14 @@ class ScheduleScreen extends StatelessWidget {
                 .indexOf(box.get(a)['day'])
                 .compareTo(days.indexOf(box.get(b)['day'])),
           );
-          if (keys.isEmpty)
+          if (keys.isEmpty) {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text('No classes yet. Add your first class below.'),
               ),
             );
+          }
           return ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
             itemCount: keys.length,
@@ -615,9 +622,10 @@ class _CampusScreenState extends State<CampusScreen> {
       FutureBuilder<Weather>(
         future: weather,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done)
+          if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
-          if (snap.hasError)
+          }
+          if (snap.hasError) {
             return Column(
               children: [
                 const Text(
@@ -629,6 +637,7 @@ class _CampusScreenState extends State<CampusScreen> {
                 ),
               ],
             );
+          }
           final w = snap.data!;
           return Card(
             child: Padding(
@@ -722,7 +731,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     }, SetOptions(merge: true));
                 if (context.mounted) Navigator.pop(context);
               } catch (_) {
-                if (context.mounted)
+                if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
@@ -730,6 +739,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   );
+                }
               }
             },
             child: const Text('Save'),
