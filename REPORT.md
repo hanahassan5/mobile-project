@@ -39,4 +39,5 @@ Open-Meteo was chosen because it provides current weather data without requiring
 ## Checks completed
 
 The Flutter code passed `flutter analyze`. Two automated tests passed: one checks the weather model, and one checks the Firebase setup screen. A debug APK for the Android emulator was built successfully.
-`nA debug APK for Android phones was built successfully. The app opened on an Android emulator, and the sign-in and account creation screens were displayed.
+
+A debug APK for Android phones was built successfully. The app opened on an Android emulator, and the sign-in and account creation screens were displayed.
