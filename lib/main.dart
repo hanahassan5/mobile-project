@@ -50,7 +50,7 @@ class CampusApp extends StatefulWidget {
 class _CampusAppState extends State<CampusApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Smart Campus',
+    title: 'UniPath',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff3856b8)),
@@ -178,7 +178,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Smart Campus',
+                    'UniPath',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
@@ -330,14 +330,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(20),
     children: [
-      Text(
-        'Welcome to your campus',
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 8),
-      const Text(
-        'Your classes, campus updates and useful information in one place.',
-      ),
+      Text('Welcome!', style: Theme.of(context).textTheme.headlineSmall),
       const SizedBox(height: 24),
       Text('Announcements', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 12),
@@ -386,190 +379,323 @@ class HomeScreen extends StatelessWidget {
   );
 }
 
+class Course {
+  const Course(
+    this.code,
+    this.name,
+    this.credits,
+    this.doctor,
+    this.day,
+    this.time,
+    this.room,
+  );
+  final String code, name, doctor, day, time, room;
+  final int credits;
+}
+
+// The course catalogue is the sample semester used by this project.
+const courses = <Course>[
+  Course(
+    'CS101',
+    'Programming Fundamentals',
+    3,
+    'Dr. Ahmed Hassan',
+    'Saturday',
+    '9:00 AM',
+    'C101',
+  ),
+  Course(
+    'CS102',
+    'Object-Oriented Programming',
+    3,
+    'Dr. Sara Adel',
+    'Saturday',
+    '12:00 PM',
+    'C102',
+  ),
+  Course(
+    'CS201',
+    'Data Structures',
+    3,
+    'Dr. Omar Samir',
+    'Sunday',
+    '9:00 AM',
+    'C103',
+  ),
+  Course(
+    'CS202',
+    'Database Systems',
+    3,
+    'Dr. Nour Ali',
+    'Sunday',
+    '12:00 PM',
+    'C104',
+  ),
+  Course(
+    'CS203',
+    'Computer Networks',
+    3,
+    'Dr. Mona Ibrahim',
+    'Monday',
+    '9:00 AM',
+    'C201',
+  ),
+  Course(
+    'CS204',
+    'Operating Systems',
+    3,
+    'Dr. Karim Mahmoud',
+    'Monday',
+    '12:00 PM',
+    'C202',
+  ),
+  Course(
+    'CS301',
+    'Software Engineering',
+    3,
+    'Dr. Hala Mostafa',
+    'Tuesday',
+    '9:00 AM',
+    'C203',
+  ),
+  Course(
+    'CS302',
+    'Web Development',
+    3,
+    'Dr. Youssef Hamdy',
+    'Tuesday',
+    '12:00 PM',
+    'Lab 1',
+  ),
+  Course(
+    'CS303',
+    'Artificial Intelligence',
+    3,
+    'Dr. Rania Salah',
+    'Wednesday',
+    '9:00 AM',
+    'C204',
+  ),
+  Course(
+    'CS304',
+    'Mobile App Development',
+    3,
+    'Dr. Mohamed Adel',
+    'Wednesday',
+    '12:00 PM',
+    'Lab 2',
+  ),
+  Course(
+    'CS105',
+    'Computer Skills',
+    2,
+    'Dr. Dina Tarek',
+    'Thursday',
+    '9:00 AM',
+    'Lab 1',
+  ),
+  Course(
+    'CS106',
+    'Technical Writing',
+    2,
+    'Dr. Amira Fathy',
+    'Thursday',
+    '12:00 PM',
+    'C101',
+  ),
+];
+
+bool canAddCourse(int currentCredits, Course course) =>
+    currentCredits + course.credits <= 17;
+
 class ScheduleScreen extends StatelessWidget {
   const ScheduleScreen({super.key});
-  static const days = [
-    'Saturday',
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-  ];
-  Future<void> edit(BuildContext context, {dynamic key, Map? entry}) async {
-    final course = TextEditingController(text: entry?['course'] ?? ''),
-        room = TextEditingController(text: entry?['room'] ?? ''),
-        time = TextEditingController(text: entry?['time'] ?? '');
-    String day = entry?['day'] ?? days.first;
-    final form = GlobalKey<FormState>();
-    await showDialog<void>(
+  static const maxCredits = 17;
+
+  Future<void> requestCourse(BuildContext context) async {
+    final controller = TextEditingController();
+    final requested = await showDialog<String>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialog) => AlertDialog(
-          title: Text(key == null ? 'Add class' : 'Edit class'),
-          content: SingleChildScrollView(
-            child: Form(
-              key: form,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Request a course'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Course name',
+            hintText: 'Enter the course you want to open',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final name = controller.text.trim();
+              if (name.isNotEmpty) Navigator.pop(dialogContext, name);
+            },
+            child: const Text('Send request'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (requested == null || !context.mounted) return;
+    try {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'courseRequests': FieldValue.arrayUnion([
+          {
+            'name': requested,
+            'requestedAt': DateTime.now().toUtc().toIso8601String(),
+          },
+        ]),
+      }, SetOptions(merge: true));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Course request sent. It is not a registration.'),
+          ),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not send the request. Check your connection and try again.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<Box>(
+    valueListenable: Hive.box('schedule').listenable(),
+    builder: (context, box, _) {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final keys = box.keys.where((key) {
+        final v = box.get(key);
+        return v is Map && v['owner'] == uid;
+      }).toList();
+      final selected = <String>{
+        for (final key in keys)
+          if (box.get(key)['code'] != null) box.get(key)['code'] as String,
+      };
+      final total = courses
+          .where((c) => selected.contains(c.code))
+          .fold<int>(0, (totalCredits, c) => totalCredits + c.credits);
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            'Semester courses',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 8),
+          Text('Selected: $total / $maxCredits credit hours'),
+          if (selected.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('My schedule', style: Theme.of(context).textTheme.titleLarge),
+            for (final c in courses.where((c) => selected.contains(c.code)))
+              ListTile(
+                dense: true,
+                title: Text(c.name),
+                subtitle: Text('${c.day} · ${c.time} · ${c.room}'),
+              ),
+            const Divider(),
+          ],
+          const SizedBox(height: 4),
+          const Text('Choose courses for your personal schedule.'),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => requestCourse(context),
+            icon: const Icon(Icons.send_outlined),
+            label: const Text('Request a course'),
+          ),
+          if (keys.any((k) => box.get(k)['code'] == null)) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Previously added classes',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            for (final key in keys.where((k) => box.get(k)['code'] == null))
+              Card(
+                child: ListTile(
+                  title: Text('${box.get(key)['course']}'),
+                  subtitle: Text(
+                    '${box.get(key)['day']} · ${box.get(key)['time']} · ${box.get(key)['room']}',
+                  ),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => box.delete(key),
+                  ),
+                ),
+              ),
+          ],
+          const SizedBox(height: 12),
+          for (final c in courses)
+            Card(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextFormField(
-                    controller: course,
-                    decoration: const InputDecoration(labelText: 'Course name'),
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Required' : null,
-                  ),
-                  DropdownButtonFormField<String>(
-                    initialValue: day,
-                    decoration: const InputDecoration(labelText: 'Day'),
-                    items: days
-                        .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                        .toList(),
-                    onChanged: (v) => setDialog(() => day = v!),
-                  ),
-                  TextFormField(
-                    controller: time,
-                    readOnly: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Time',
-                      suffixIcon: Icon(Icons.schedule),
+                  ListTile(
+                    title: Text('${c.code} · ${c.name}'),
+                    subtitle: Text(
+                      '${c.credits} credit hours · ${c.doctor}\n${c.day} · ${c.time} · ${c.room}',
                     ),
-                    onTap: () async {
-                      final selected = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay.now(),
-                      );
-                      if (selected != null && context.mounted) {
-                        time.text = selected.format(context);
-                      }
-                    },
-                    validator: (v) =>
-                        v == null || v.isEmpty ? 'Choose a time' : null,
+                    isThreeLine: true,
                   ),
-                  TextFormField(
-                    controller: room,
-                    decoration: const InputDecoration(labelText: 'Room'),
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Required' : null,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: selected.contains(c.code)
+                          ? OutlinedButton(
+                              onPressed: () async {
+                                for (final key in keys.where(
+                                  (k) => box.get(k)['code'] == c.code,
+                                )) {
+                                  await box.delete(key);
+                                }
+                              },
+                              child: const Text('Remove from schedule'),
+                            )
+                          : FilledButton(
+                              onPressed: () async {
+                                if (!canAddCourse(total, c)) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'You cannot select more than 17 credit hours.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                await box.add({
+                                  'code': c.code,
+                                  'course': c.name,
+                                  'credits': c.credits,
+                                  'day': c.day,
+                                  'time': c.time,
+                                  'room': c.room,
+                                  'owner': uid,
+                                });
+                              },
+                              child: const Text('Add to schedule'),
+                            ),
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () async {
-                if (!form.currentState!.validate()) return;
-                final box = Hive.box('schedule');
-                final data = {
-                  'course': course.text.trim(),
-                  'day': day,
-                  'time': time.text,
-                  'room': room.text.trim(),
-                  'owner': FirebaseAuth.instance.currentUser!.uid,
-                };
-                if (key == null) {
-                  await box.add(data);
-                } else {
-                  await box.put(key, data);
-                }
-                if (context.mounted) Navigator.pop(context);
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        ),
-      ),
-    );
-    course.dispose();
-    room.dispose();
-    time.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      ValueListenableBuilder<Box>(
-        valueListenable: Hive.box('schedule').listenable(),
-        builder: (context, box, _) {
-          final keys = box.keys.where((key) {
-            final value = box.get(key);
-            return value is Map &&
-                value['owner'] == FirebaseAuth.instance.currentUser?.uid;
-          }).toList();
-          keys.sort(
-            (a, b) => days
-                .indexOf(box.get(a)['day'])
-                .compareTo(days.indexOf(box.get(b)['day'])),
-          );
-          if (keys.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('No classes yet. Add your first class below.'),
-              ),
-            );
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
-            itemCount: keys.length,
-            itemBuilder: (context, i) {
-              final key = keys[i];
-              final item = box.get(key) as Map;
-              return Card(
-                child: ListTile(
-                  title: Text('${item['course']}'),
-                  subtitle: Text(
-                    '${item['day']} · ${item['time']} · ${item['room']}',
-                  ),
-                  onTap: () => edit(context, key: key, entry: item),
-                  trailing: IconButton(
-                    tooltip: 'Delete class',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      final yes = await showDialog<bool>(
-                        context: context,
-                        builder: (c) => AlertDialog(
-                          title: const Text('Delete class?'),
-                          content: Text(
-                            'Remove ${item['course']} from your schedule?',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(c, false),
-                              child: const Text('Cancel'),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.pop(c, true),
-                              child: const Text('Delete'),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (yes == true) await box.delete(key);
-                    },
-                  ),
-                ),
-              );
-            },
-          );
-        },
-      ),
-      Positioned(
-        right: 20,
-        bottom: 20,
-        child: FloatingActionButton.extended(
-          onPressed: () => edit(context),
-          icon: const Icon(Icons.add),
-          label: const Text('Add class'),
-        ),
-      ),
-    ],
+        ],
+      );
+    },
   );
 }
 

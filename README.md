@@ -1,12 +1,13 @@
-# Smart Campus
+# UniPath
 
-Smart Campus is a Flutter app that brings useful student services into one place. It includes a class schedule, campus announcements, weather information, and a personal profile.
+UniPath is a Flutter app that brings useful student services into one place. It includes a class schedule, campus announcements, weather information, and a personal profile.
 
 ## What is in the app?
 
 - **Account:** Sign up, sign in, and sign out with an email and password.
 - **Profile:** View and edit your name and profile picture link. If the picture does not load, the app shows your initials.
-- **Schedule:** Add, edit, and delete classes. The schedule is saved on the device, so it can be used without an internet connection.
+- **Courses and schedule:** Choose from 12 computing courses. Each course shows its credit hours, instructor, time, and room. You can select up to 17 credit hours. Selected courses are saved on the device and shown in your schedule.
+- **Course requests:** Send the name of a course you would like to see opened. The request is saved in your Firestore profile and does not register you for the course.
 - **Announcements:** See campus updates from Firebase in a list that refreshes automatically.
 - **Weather:** See the current temperature and wind speed from Open-Meteo. The example location is Cairo.
 - **Dark mode:** Choose light or dark mode. The app saves your choice.

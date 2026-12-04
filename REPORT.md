@@ -1,8 +1,8 @@
-# Smart Campus — Project Report
+# UniPath — Project Report
 
 ## Introduction
 
-Smart Campus is a Flutter mobile app that brings several student services together. It includes an account, a personal profile, campus announcements, a class schedule, and weather information.
+UniPath is a Flutter mobile app that brings several student services together. It includes an account, a personal profile, campus announcements, a class schedule, and weather information.
 
 ## App screens and navigation
 
@@ -24,11 +24,11 @@ Announcements are saved in Realtime Database with a title, body, and timestamp. 
 
 Realtime Database was chosen because it can send updates to the app as the data changes.
 
-## Schedule and settings
+## Courses, schedule, and settings
 
-The schedule code allows users to add, edit, and delete classes. Each class has a course name, day, time, and room. Hive saves the schedule on the device, allowing it to be used without an internet connection. Schedule entries are associated with the signed-in user's ID.
+The app has 12 computing courses with an instructor, room, day, time, and credit hours. Ten courses are worth three hours each and two are worth two hours each. Students can select courses for a personal schedule, with a limit of 17 credit hours. Hive saves selections on the device. Students can also send a request for a course to be opened; requests are saved in their Firestore profile.
 
-The app also uses SharedPreferences to save the dark mode setting and restore it when the app opens again. Hive was chosen for local schedule data, while SharedPreferences is useful for a small setting.
+The app uses SharedPreferences to save the dark mode setting.
 
 ## Weather information
 
